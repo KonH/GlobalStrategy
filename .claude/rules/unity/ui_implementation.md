@@ -8,11 +8,11 @@ paths:
 
 ## Prefab Structure
 
-Feature UI prefabs live under `Assets/Prefabs/UI/[Feature]/` (e.g. `Assets/Prefabs/UI/Map/`).
-Base/common prefabs live under `Assets/Prefabs/UI/Common/`, organized by type:
-- `Common/Panels/` — background panels
-- `Common/Layout/` — layout groups (vertical, horizontal)
-- `Common/Text/` — text holder prefabs
+Feature prefabs live under `Assets/Prefabs/` mirroring Scripts feature folders (e.g. `Assets/Prefabs/Map`).
+Shared pieces, when they exist, sit in a Common folder next to those features, organized by type:
+- Panels — background panels
+- Layout — layout groups (vertical, horizontal)
+- Text — text holder prefabs
 
 ## Base Prefab Usage
 
@@ -71,12 +71,12 @@ Split UI logic into two components on the prefab root:
 Workflow:
 1. Save SVG to `Design/01_prototype/icons/<name>.svg` (Bootstrap Icons, MIT licence)
 2. Copy to `Assets/UI/Icons/<name>.svg`
-3. Import via MCP: `manage_asset(action="import", path="Assets/UI/Icons/<name>.svg", properties={"generatedAssetType": "UIToolkitVectorImage"})` — sets `svgType: 3` in meta
+3. Import in the open Editor via Unity CLI (`unity command` against this checkout's `--project-path`) so `svgType: 3` / UI Toolkit Vector Image is set in meta
 4. Reference in USS: `background-image: url("project://database/Assets/UI/Icons/<name>.svg?fileID=11400000&guid=<guid>&type=3#<name>")`
 
 **Gotchas:**
 - `fill="currentColor"` is not supported by the Unity SVG importer — replace with a concrete color (e.g. `#FFFFFF`) before import, then tint in USS via `-unity-background-image-tint-color`
-- After import, check `read_console` for `currentColor` warnings to confirm the fix worked
+- After import, check the Editor console (`unity command console get --level warn --project-path <absolute-checkout>` after a successful `unity recompile`; `--level` is minimum severity) for `currentColor` warnings to confirm the fix worked
 
 ## Format Strings for Fractional Gold Values
 

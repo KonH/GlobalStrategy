@@ -1,8 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "mcp__UnityMCP__read_console",
-      "mcp__UnityMCP__refresh_unity",
+      "Bash(unity status*)",
+      "Bash(unity commands*)",
       "PowerShell(Get-ChildItem *)",
       "PowerShell(git status*)",
       "PowerShell(git branch --show-current)",
@@ -22,8 +22,7 @@
     "deny": []
   },
   "enabledPlugins": {
-    "cc@claude-tools": true,
-    "unity@unity-agent-plugin": true
+    "cc@claude-tools": true
   },
   "extraKnownMarketplaces": {
     "claude-tools": {

@@ -1,5 +1,5 @@
 ---
-description: Run the unity-plugins skill before any Unity Editor or MCP work
+description: Run the unity-plugins skill before any Unity Editor or CLI work
 alwaysApply: true
 ---
 
@@ -7,11 +7,10 @@ alwaysApply: true
 
 `Assets/Plugins/Core/*.dll` are gitignored and must be regenerated locally.
 
-**Before the first Unity action in a session** (Unity MCP, `Assets/Scripts/`,
+**Before the first Unity action in a session** (Unity CLI, `Assets/Scripts/`,
 scenes, prefabs, UXML/USS, play mode, or `unity-e2e-run`), read and follow
 `.claude/skills/unity-plugins/SKILL.md`.
 
 That means running `python scripts/unity/ensure_plugin_dlls.py` from the
-project root and stopping if it fails. Before the first Unity MCP call,
-pin the connected Editor to this checkout (see that skill). Do not commit
-plugin DLLs.
+project root and stopping if it fails. Target this checkout with absolute
+`--project-path` only on commands whose `--help` lists it. Do not commit plugin DLLs.

@@ -6,32 +6,32 @@ from scripts.stats.attribution import attribute_segment
 
 
 class AttributionTests(unittest.TestCase):
-    def test_spec_dir_write_wins_over_branch_fallback(self):
+    def test_spec_dir_write_wins(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "Docs" / "Specs" / "26_01_01_00_other").mkdir(parents=True)
             (Path(tmp) / "Docs" / "Specs" / "26_01_01_00_example").mkdir(parents=True)
 
             result = attribute_segment(
                 write_paths=["Docs/Specs/26_01_01_00_example/plan.md"],
-                git_branch="ralph/26_01_01_00_other",
+                git_branch="feature/26_01_01_00_other",
                 repo_root=tmp,
             )
 
             self.assertEqual("26_01_01_00_example", result)
 
-    def test_branch_fallback_used_when_no_spec_dir_write(self):
+    def test_no_spec_dir_write_produces_no_attribution(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "Docs" / "Specs" / "26_01_01_00_example").mkdir(parents=True)
 
             result = attribute_segment(
                 write_paths=["src/GlobalStrategy.Core/Foo.cs"],
-                git_branch="ralph/26_01_01_00_example",
+                git_branch="feature/26_01_01_00_example",
                 repo_root=tmp,
             )
 
-            self.assertEqual("26_01_01_00_example", result)
+            self.assertIsNone(result)
 
-    def test_no_write_and_no_matching_branch_produces_no_attribution(self):
+    def test_no_write_and_unrelated_branch_produces_no_attribution(self):
         with tempfile.TemporaryDirectory() as tmp:
             result = attribute_segment(
                 write_paths=["src/GlobalStrategy.Core/Foo.cs"],

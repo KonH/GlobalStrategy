@@ -10,8 +10,8 @@ from pathlib import Path
 from scripts.stats.segmentation import split_into_substages
 
 # (regex fragment to search for in a user_message's text, stage). Checked in order;
-# first match wins. Ralph's own phases (create-prd/loop/complete-prd) are all part of
-# implementing an already-planned spec, so they all map to "implement".
+# first match wins. Archived autonomous-loop phases (create-prd/loop/complete-prd)
+# are all part of implementing an already-planned spec, so they all map to "implement".
 # The former batch prompt still identifies archived rollouts in usage scans.
 STAGE_MATCH_TABLE = [
     ("create-prd.md", "implement"),

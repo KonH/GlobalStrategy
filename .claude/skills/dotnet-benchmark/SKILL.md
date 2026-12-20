@@ -17,7 +17,7 @@ habits `dotnet-build`/`dotnet-test` avoid, plus one more specific to this harnes
 3. **Don't `Read` the whole log.** BenchmarkDotNet's own console output is extremely
    verbose (per-iteration pilot/warmup/actual lines, one block per benchmark method) —
    reading it in full wastes context for no benefit. Check the **exit code** first (it is
-   the verdict — see `Docs/Benchmarks/README` conventions), then use a single targeted
+   the verdict — see `Docs/Benchmarks/` conventions), then use a single targeted
    Bash `grep`/`tail` to pull just the parts that matter: the `| Method | Mean | ... |`
    summary table(s), and anything after `Regression(s) detected:` / `Benchmark(s) produced
    no results` / `No benchmarks matched.` on stderr.

@@ -1,4 +1,4 @@
 interface:
   display_name: "Unity Plugins"
-  short_description: "Regenerate Core DLLs and pin Unity MCP to this checkout before Editor work"
-  default_prompt: "Use $unity-plugins before starting any Unity Editor or MCP work. Pin MCP to this checkout's project path once before the first MCP call."
+  short_description: "Regenerate Core DLLs and target this checkout with Unity CLI before Editor work"
+  default_prompt: "Use $unity-plugins before starting any Unity Editor or CLI work. Open with unity open <absolute-checkout>. Pass --project-path only on commands whose help lists it (status, command, recompile, pipeline install/upgrade)."

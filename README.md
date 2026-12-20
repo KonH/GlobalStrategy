@@ -60,9 +60,9 @@ Architecture is enforced by a written [Constitution](Docs/Constitution.md) — E
 
 The interesting part of this repo isn't just the game — it's the **development system around it**. The project treats an AI coding agent (Claude Code) as a full team member with a defined process, guardrails, institutional memory, and autonomy levels. Everything below is checked into the repo and visible in the git history.
 
-### 1. Spec-Driven Development with custom slash commands
+### 1. Spec-driven development with skills
 
-Feature work follows a strict pipeline of custom Claude Code commands ([`.claude/commands/`](.claude/commands/)), each with explicit human approval gates:
+Feature work follows a skill pipeline ([`.claude/skills/`](.claude/skills/); index in [`AGENTS.md`](AGENTS.md)), each with explicit human approval gates:
 
 ```
 /specify  →  spec.md        (intent + Given/When/Then acceptance criteria)   [user approves]
@@ -77,27 +77,17 @@ Feature work follows a strict pipeline of custom Claude Code commands ([`.claude
 - `/specify` and `/implement` **orchestrate sub-agents**: an architect sub-agent writes specs; developer sub-agents are spawned per implementation phase, each briefed with the plan, the relevant rules, and current file context — with the orchestrator verifying results between phases.
 - The [Constitution](Docs/Constitution.md) defines non-negotiable architecture principles that `/plan` must validate before any plan is finalized — preventing the classic AI failure mode of quietly drifting from the intended architecture.
 
-### 2. "Ralph loop" — autonomous fresh-context implementation
+### 2. next-issue — Linear HID to one GitHub PR
 
-The most advanced piece: [`scripts/automation/claude/ralph.ps1`](scripts/automation/claude/ralph.ps1) + [`.ralph/`](.ralph/) implement an **autonomous agent loop** that turns an approved plan into working, committed code without a human in the loop:
-
-1. `/create-prd` converts a plan into a machine-readable task list (`.ralph/prd.md`) where **every task carries a verification gate** — `dotnet build`, `dotnet test`, a Python config-validation script, or a Unity compile/console check via MCP.
-2. The loop runs `claude -p` with a **fresh context per iteration**: each iteration reads the task list and an activity journal, picks exactly one unfinished task, implements it, runs its gate, and may only mark the task done if the gate actually passes (with output evidence journaled).
-3. State lives in files, not in the model's memory — `.ralph/activity.md` carries decisions, gotchas, and blockers between iterations, so the loop is resumable and auditable.
-4. `/complete-prd` finishes the run: commits leftovers and opens the PR. Per-iteration cost/token/duration metrics are logged to CSV.
-5. Tasks that can't be honestly machine-verified (visual/UX outcomes) are explicitly flagged for manual check — the system never fabricates a green gate.
-
-Real features (e.g. the province ownership system, [PR #9](../../pull/9)) were shipped this way.
+[`next-issue`](.agents/skills/next-issue/SKILL.md) takes a Linear HID Todo, runs BB stage threads in one worktree (spec, plan, implement, reviews), and opens one GitHub PR (`Fixes HID-N`). Operator setup: [`Docs/Automation/next-issue.md`](Docs/Automation/next-issue.md). Provider roster (single source): [`claim-stages.md`](.agents/skills/next-issue/references/claim-stages.md). Stage writers commit locally only; the coordinator publishes after gates.
 
 ### 3. Institutional memory: a curated rules knowledge base
 
-[`.claude/rules/`](.claude/rules/) contains **25+ living rule documents** that make the agent effective on *this specific codebase*: ECS patterns, VContainer registration recipes, UI Toolkit gotchas (including version-specific Unity event bugs and their workarounds), WebGL pitfalls, scene/prefab YAML editing rules, asmdef conventions, config cross-validation, and more.
+[`.claude/rules/`](.claude/rules/) contains living rule documents that make the agent effective on *this specific codebase*: ECS patterns, VContainer registration recipes, UI Toolkit gotchas (including version-specific Unity event bugs and their workarounds), WebGL pitfalls, scene/prefab conventions, asmdef conventions, config cross-validation, and more. The knowledge base is grown from real incidents, not written speculatively.
 
-The `/learn` command closes the loop: whenever work surfaces a reusable lesson — a project decision, a recurring pattern, a hard-won debugging insight — it's distilled into a rule file (with human approval) so the *next* session starts smarter. The knowledge base is grown from real incidents, not written speculatively.
+### 4. The agent drives the Unity Editor via the Unity CLI
 
-### 4. The agent drives the Unity Editor directly (MCP)
-
-Via Unity MCP, Claude works inside the running editor rather than blindly editing files: creating and modifying scenes, prefabs, and ScriptableObjects; triggering asset refreshes; and — critically — **reading the editor console after every change** so compilation errors are caught and fixed within the same session. Usage rules and known pitfalls are codified in [`.claude/rules/unity/mcp_usage.md`](.claude/rules/unity/mcp_usage.md).
+Agents target this checkout with the Unity CLI (`unity-pipeline` for a running Editor, `unity-cli` for CLI/docs; both from installing the Unity CLI) instead of hand-editing scenes/prefabs while an Editor is open: `unity recompile` after script edits must succeed, then console errors; `unity command` against the open Editor; Play mode only through the project E2E runner. Project policy: [`.claude/rules/unity/unity_cli.md`](.claude/rules/unity/unity_cli.md). Open with `unity open <absolute-checkout>` (positional). Pass `--project-path` only on commands whose `--help` lists it (worktrees share the project name).
 
 ### 5. AI-powered content & data pipelines
 
@@ -123,11 +113,10 @@ This setup demonstrates AI adoption as an **engineering discipline**, not autoco
 Assets/            Unity project (scenes, prefabs, UI Toolkit assets, configs, generated art)
 src/               Engine-independent C# solution: custom ECS, game systems, source
                    generators, tests, console runner, Blazor WASM web client
-scripts/           automation/ (Ralph loop + GitHub issue automation, common + per-provider),
-                   utils/ (province geo-generation, flag download, image generation)
+scripts/           stats, Unity plugin ensure, utils (province geo-generation, flag download, image generation)
 Docs/              Constitution, 45+ numbered specs & plans (the project's paper trail)
-.claude/           The AI workflow itself: 16 custom commands, 25+ rule documents
-.ralph/            Autonomous loop state: prompt, task list (PRD), activity journal
+.claude/           Canonical AI skills and rule documents (AGENTS.md is the index)
+.agents/           Codex adapters that point at the canonical skills
 ```
 
 ## Running Locally
