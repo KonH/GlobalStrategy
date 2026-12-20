@@ -65,13 +65,14 @@ def write_rollout(lines):
 
 
 REPO_CWD = r"E:\Users\KonH\Git\GlobalStrategy"
+ARCHIVED_LOOP_PROMPT = "Read and follow create-prd.md as a Codex procedure."
 
 
 class CodexRolloutTests(unittest.TestCase):
     def test_subagent_thread_source_is_excluded(self):
         path = write_rollout([
             session_meta("s1", REPO_CWD, thread_source="subagent"),
-            user_message("Read and follow .claude/commands/create-prd.md as a Codex procedure."),
+            user_message(ARCHIVED_LOOP_PROMPT),
             agent_message(),
         ])
 
@@ -82,7 +83,7 @@ class CodexRolloutTests(unittest.TestCase):
     def test_cwd_mismatch_is_excluded(self):
         path = write_rollout([
             session_meta("s1", r"E:\Users\KonH\Git\SomeOtherRepo"),
-            user_message("Read and follow .claude/commands/create-prd.md as a Codex procedure."),
+            user_message(ARCHIVED_LOOP_PROMPT),
             agent_message(),
         ])
 
@@ -93,7 +94,7 @@ class CodexRolloutTests(unittest.TestCase):
     def test_token_count_deltas_not_cumulative_totals(self):
         path = write_rollout([
             session_meta("s1", REPO_CWD),
-            user_message("Read and follow .claude/commands/create-prd.md as a Codex procedure."),
+            user_message(ARCHIVED_LOOP_PROMPT),
             token_count(1000, 100, 50, timestamp="2026-01-01T00:00:02Z"),
             token_count(1800, 100, 90, timestamp="2026-01-01T00:00:03Z"),
         ])
@@ -110,7 +111,7 @@ class CodexRolloutTests(unittest.TestCase):
         # cumulative total, not reset to zero at the stage boundary.
         path = write_rollout([
             session_meta("s1", REPO_CWD),
-            user_message("Read and follow .claude/commands/create-prd.md as a Codex procedure.",
+            user_message(ARCHIVED_LOOP_PROMPT,
                          timestamp="2026-01-01T00:00:01Z"),
             token_count(1000, 0, 500, timestamp="2026-01-01T00:00:02Z"),
             user_message("/plan 26_01_01_00_example", timestamp="2026-01-01T00:00:03Z"),
@@ -128,8 +129,8 @@ class CodexRolloutTests(unittest.TestCase):
     def test_stage_match_table_detects_wrapper_prompts(self):
         path = write_rollout([
             session_meta("s1", REPO_CWD),
-            user_message("Read and follow .claude/commands/create-prd.md as a Codex procedure. "
-                         "The dated spec identifier is 26_01_01_00_example."),
+            user_message(ARCHIVED_LOOP_PROMPT +
+                         " The dated spec identifier is 26_01_01_00_example."),
             agent_message(),
         ])
 
@@ -158,7 +159,7 @@ class CodexRolloutTests(unittest.TestCase):
         path = write_rollout([
             session_meta("s1", REPO_CWD),
             thread_settings_applied(reasoning_effort="high"),
-            user_message("Read and follow .claude/commands/create-prd.md as a Codex procedure."),
+            user_message(ARCHIVED_LOOP_PROMPT),
             agent_message(),
         ])
 

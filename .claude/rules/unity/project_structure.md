@@ -12,11 +12,11 @@ paths:
 - `Assets/Plugins/Core/` holds the DLLs built from `src/` (gitignored binaries, committed `*.dll.meta`); rebuild with `dotnet build src/GlobalStrategy.Core.sln -c Release` or the `unity-plugins` skill. Opening the Editor also regenerates missing/stale DLLs.
 - Asmdefs must not reference assemblies whose source has moved to `src/`; the DLL is picked up automatically from `Plugins/`
 
-## MCP Workflow
+## Editor workflow
 
-When Unity Editor is connected via UnityMCP:
+When this checkout's Editor is open, drive assets through `unity-pipeline` (see `.claude/rules/unity/unity_cli.md`): `unity command --project-path <absolute-checkout>`.
 
-- Use `manage_asset` (action `search`) to verify existing asset paths before creating new ones
-- Use `create_script` for new `.cs` files — place them under `Assets/Scripts/[Feature]/`
-- `.asmdef` files have no MCP tool — write them directly following `.claude/rules/unity/asmdef.md`
-- Before creating a new feature folder, check `mcpforunity://project/info` for the `assetsPath`
+- Confirm existing asset paths (search disk or `unity command`) before creating new ones
+- New `.cs` files: write under `Assets/Scripts/[Feature]/` with the file tools, then `unity recompile`
+- `.asmdef` files: write them directly following `.claude/rules/unity/asmdef.md`, then recompile/import
+- Before creating a new feature folder, confirm `Assets/` layout in this checkout

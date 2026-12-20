@@ -1,7 +1,7 @@
 # Calibration results
 
-Recorded by the `calibration-run` task in `.ralph/prd.md` against the committed
-`Assets/Configs/*.json`, using the fixed seed/org from `SKILL.md`.
+Recorded against the committed `Assets/Configs/*.json`, using the fixed seed/org
+from `SKILL.md`.
 
 ## Inputs
 

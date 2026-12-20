@@ -9,7 +9,6 @@ Use the local ComfyUI server and the repository's reusable scripts. This skill i
 
 ## Environment rules
 
-- Do not use this skill from a Ralph `code-only` or `full-env-headless` run. Those environments must leave Unity and image work untouched.
 - Keep generated project assets under their intended `Assets/` path and do not overwrite an existing asset unless the request explicitly calls for it.
 - Never substitute a hosted generator, placeholder service, stock-image URL, or emoji glyph for a required game asset.
 

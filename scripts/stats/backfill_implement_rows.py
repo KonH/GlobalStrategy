@@ -192,7 +192,7 @@ def build_implement_row(spec_dir, commit, provider, model):
         "spec_size_tokens": file_tokens(spec_dir / "spec.md"),
         "plan_size_kb": file_size_kb(spec_dir / "plan.md"),
         "plan_size_tokens": file_tokens(spec_dir / "plan.md"),
-        "prd_size_kb": file_size_kb(REPO_ROOT / ".ralph" / "prd.md"),
+        "prd_size_kb": "",
         "diff_lines": commit_diff_lines(commit),
         "session_id": "backfilled",
     }

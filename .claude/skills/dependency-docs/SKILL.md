@@ -1,11 +1,10 @@
 ---
 name: dependency-docs
 description: >-
-  Retrieve version-matched external API documentation for Unity, Unity packages,
-  and third-party libraries. Use for version-sensitive or uncertain API behavior,
-  integration details, signatures, migrations, and package-specific examples;
-  do not use for project-local architecture or conventions already covered by
-  AGENTS.md and .claude/rules.
+  Retrieve version-matched documentation for third-party libraries and anything
+  the Unity CLI does not cover. Use for non-Unity APIs, NuGet packages, and
+  other external libraries. For Unity Editor/engine API and Unity packages, use
+  the unity-cli docs workflow (references/docs-workflow.md) instead.
 ---
 
 # Dependency documentation
@@ -14,27 +13,23 @@ Ground dependency answers and implementation decisions in documentation that
 matches the version this checkout actually uses. Keep retrieval narrow: load the
 few pages or files needed to answer the current question, not an entire manual.
 
-## Source order
+## Unity Editor, engine, and Unity packages
+
+Defer to the `unity-cli` skill and
+`references/docs-workflow.md` (`unity docs`, `unity docs toc`,
+`unity docs --package`). Do not duplicate that workflow here.
+
+## Source order (third-party and anything the plugin does not cover)
 
 1. Establish the installed version before searching:
-   - Unity Editor: `ProjectSettings/ProjectVersion.txt`.
-   - Unity packages: prefer the resolved entry in `Packages/packages-lock.json`,
-     then `Packages/manifest.json`. Preserve Git URL tags, branches, and commit
-     fragments when present.
    - .NET packages: inspect `PackageReference` entries plus any
      `Directory.Packages.props` or lock file that applies.
-2. Inspect exact local material when available:
-   - For Unity packages, locate the matching package under
-     `Library/PackageCache` by its `package.json` name and version. Check its
-     `Documentation~`, README, changelog, XML documentation, and source as
-     relevant.
-   - Use `rg` to locate a symbol or topic; do not read a package tree wholesale.
-   - Treat source as behavioral evidence, not a substitute for documented API
-     guarantees.
+   - Other libraries: lockfiles, manifests, or git URL fragments in this repo.
+2. Inspect exact local material when available (package source, README,
+   changelog, XML docs). Use `rg`; do not read a tree wholesale. Treat source
+   as behavioral evidence, not a substitute for documented API guarantees.
 3. Consult authoritative external documentation when local material is absent or
    insufficient:
-   - Unity APIs: prefer the versioned Unity Manual, Scripting API, and official
-     package documentation on `docs.unity3d.com`.
    - Microsoft/.NET APIs: prefer Microsoft Learn and the owning official
      repository.
    - Other libraries: prefer the maintainer's documentation site, release/tag

@@ -55,23 +55,11 @@ All scripts live in `scripts/utils/` and must be run from the **project root** s
 
 5. Confirm the script reports `Verified N/N files OK`.
 
-6. Import the PNG as a Sprite in Unity via MCP:
-   ```
-   manage_texture(action="set_import_settings", path="Textures/Flags/Countries/<countryId>.png", as_sprite=true)
-   ```
+6. In the open Editor, import the PNG as a Sprite via `unity-pipeline` (`unity command` on this checkout's absolute `--project-path`; see `.claude/rules/unity/unity_cli.md`).
 
-7. Get the asset GUID via MCP:
-   ```
-   manage_asset(action="get_info", path="Textures/Flags/Countries/<countryId>.png")
-   ```
-   Note the `guid` from the result.
+7. Read the PNG `.meta` for `guid`.
 
-8. Find the index of the country in `CountryVisualConfig.asset` (its position in the `Entries` list, 0-based) by reading the asset file, then assign the flag via MCP:
-   ```
-   manage_scriptable_object(action="modify",
-     target={"path": "Assets/Configs/CountryVisualConfig.asset"},
-     patches=[{"path": "Entries.Array.data[<index>].flag", "value": {"guid": "<guid>"}}])
-   ```
+8. Find the index of the country in `CountryVisualConfig.asset` (its position in the `Entries` list, 0-based) by reading the asset file, then assign the flag on the asset in the Editor via `unity command` (or inspect YAML only if no Editor is reachable).
 
 9. Commit: `git add Assets/Textures/Flags/` and commit with the assets.
 

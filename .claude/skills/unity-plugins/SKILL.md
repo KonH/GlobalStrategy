@@ -2,26 +2,25 @@
 name: unity-plugins
 description: >-
   Regenerates gitignored Unity plugin DLLs under Assets/Plugins/Core from src/.
-  MUST be loaded and followed before any Unity Editor, Unity MCP, Assets/Scripts,
+  MUST be loaded and followed before any Unity Editor, Unity CLI, Assets/Scripts,
   scene, prefab, play-mode, or E2E work starts — including when the Editor is
-  already open. Also pins Unity MCP once per session to this checkout (other
-  GlobalStrategy clones and worktrees are different projects).
+  already open. Also targets the Editor by this checkout's absolute project path
+  (other GlobalStrategy clones and worktrees are different projects).
 ---
 
 # Unity plugin DLLs
 
 `Assets/Plugins/Core/*.dll` (and `*.deps.json`) are **not committed**. Unity
-consumes them as local build output. Before touching the Editor, MCP, or any
+consumes them as local build output. Before touching the Editor, Unity CLI, or any
 Unity-side asset/script, make sure those DLLs exist and are current, and that
-any Unity MCP instance you will call is **this** checkout.
+CLI calls that reach an Editor target **this** checkout.
 
 ## When (mandatory)
 
 Run this skill **before the first Unity action in the session**, whenever the
 task will:
 
-- use Unity MCP (`refresh_unity`, `manage_scene`, `manage_gameobject`,
-  `read_console`, `execute_code`, …)
+- use the Unity CLI (`unity status`, `unity command`, `unity recompile`, …)
 - edit `Assets/Scripts/`, scenes, prefabs, UXML/USS, or ScriptableObjects
 - run the `unity-e2e-run` skill
 - otherwise need the Editor to compile against `src/` types
@@ -40,9 +39,9 @@ up to date.
 
 2. Read the command output:
    - `UP_TO_DATE:` — continue.
-   - `REBUILDING:` / `REBUILT:` — continue. If Unity MCP will be used, pin
-     this checkout first (next section), then `refresh_unity` and
-     `read_console(types=["error"])`.
+   - `REBUILDING:` / `REBUILT:` — continue. If the Editor will be driven next,
+     wait with `unity status --until-ready --project-path <absolute-checkout>`
+     (or `unity recompile`) so it picks up the new DLLs.
    - non-zero exit — read `.tmp/dotnet-build.log` (the script writes it) and
      **stop**. Do not start Unity work on missing/stale plugins.
 
@@ -50,30 +49,29 @@ up to date.
    authored `*.dll.meta` files for a brand-new plugin assembly. Never commit
    `*.dll`, `*.pdb`, `*.deps.json`, or `*.xml` from that folder.
 
-## Once per session: pin Unity MCP to this checkout
+## Once per session: target this checkout
 
-Do this **once** before the first Unity MCP tool or resource call in the
-session — including `refresh_unity` after a rebuild. Skip when MCP will not
-be used (DLL-only ensure, or unattended automation with no Editor).
+Do this **once** before the first Unity CLI call that reaches an Editor.
 
-Every GlobalStrategy clone and git worktree usually appears as instance name
+Every GlobalStrategy clone and git worktree usually appears as project name
 `GlobalStrategy`. **Name is not identity.** Drive only the Editor whose
 project root is this workspace.
 
-1. Read `mcpforunity://instances`. If empty: interactive work **stops** and
-   asks the user to open **this** checkout in Unity; unattended automation
-   skips MCP as today.
-2. For each instance: `set_active_instance`, then read the project path —
-   prefer `mcpforunity://project/info` (`assetsPath` / project path if
-   present), otherwise `execute_code` returning `Application.dataPath`. That
-   identity probe is the only MCP call allowed before a match.
-3. Unity project root is the parent of `.../Assets`. Compare it to this
-   workspace root after normalizing separators and, on Windows, case. Keep
-   the matching instance pinned.
-4. If none match: **stop**. Report the connected path versus this workspace.
-   Do not `refresh_unity`, edit scenes or assets, or otherwise interact.
-   Ask the user to open this checkout in the Editor. Do not close or switch
-   their other Editor for them.
+1. Open this checkout with `unity open <absolute-checkout>` (positional; 1.4.0
+   `open` has no `--project-path`). Close with `unity close <absolute-checkout>`.
+   Pass `--project-path <absolute-checkout>` or `UNITY_PROJECT_PATH` only on
+   commands whose `--help` lists that flag (`unity status`, `unity command`,
+   `unity recompile`, `unity pipeline install`/`upgrade`). Agent shells are
+   fresh per call — do not rely on a prior `export`. Global listings
+   (`unity pipeline editors`) have no `--project-path`.
+2. `unity status --project-path <absolute-checkout> --format json`: confirm an
+   instance whose `project` is this workspace. If none: interactive work
+   **stops** and asks the user to open **this** checkout (`unity open <absolute-checkout>`); unattended
+   automation skips Editor driving.
+3. If another Editor is open on a different path: do not send commands there.
+   Ask the user to open this checkout. Do not close their other Editor for them.
+
+CLI/docs: `unity-cli` skill. Open Editor: `unity-pipeline`. Project Play-mode policy: `.claude/rules/unity/unity_cli.md`.
 
 ## After `src/` edits
 

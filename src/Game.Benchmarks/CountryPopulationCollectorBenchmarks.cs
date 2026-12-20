@@ -5,7 +5,7 @@ using GS.Game.Systems;
 
 namespace GS.Game.Benchmarks {
 	// The pipeline's own text flags this collector as a deliberately-accepted O(countries x
-	// provinces) tradeoff - the most likely first target for /optimize-performance.
+	// provinces) tradeoff - a likely first micro-optimization target.
 	[MemoryDiagnoser]
 	public class CountryPopulationCollectorBenchmarks {
 		World _world = null!;

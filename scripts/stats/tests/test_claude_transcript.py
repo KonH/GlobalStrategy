@@ -210,7 +210,7 @@ class ClaudeTranscriptTests(unittest.TestCase):
 
     def test_skill_names_containing_stage_words_do_not_start_stages(self):
         path = write_transcript([
-            skill_invocation_line("s1", "2026-01-01T00:00:00Z", "implement-bot-feature"),
+            skill_invocation_line("s1", "2026-01-01T00:00:00Z", "implement-extra-skill"),
             assistant_line("s1", "2026-01-01T00:00:01Z", "end_turn"),
         ])
 

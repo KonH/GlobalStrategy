@@ -9,7 +9,7 @@ Keeps a feature branch current with `main` without the two version-bump lines
 turning into a manual chore every time — `/commit` bumps
 `ProjectSettings/ProjectSettings.asset`'s `bundleVersion` and
 `Assets/Configs/game_settings.json`'s `"version"` on every commit (see
-`.claude/commands/commit.md`), so merging in `main` after any other branch has also
+`.claude/skills/commit/SKILL.md`), so merging in `main` after any other branch has also
 committed almost always conflicts on exactly those two lines. This skill resolves
 that specific, well-understood conflict automatically and leaves everything else for
 a human (or a follow-up review) to look at.
@@ -53,7 +53,7 @@ a human (or a follow-up review) to look at.
 ## Version conflict resolution
 
 Both files use the same `X.YYY` scheme (`X` = human-set milestone, `YYY` = plain
-counter — see `.claude/commands/commit.md` for the full rule: never touch `X`,
+counter — see `.claude/skills/commit/SKILL.md` for the full rule: never touch `X`,
 never treat `X.YYY` as a decimal).
 
 1. Read both conflicting versions out of the conflict markers:
