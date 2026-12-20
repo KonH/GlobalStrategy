@@ -1,9 +1,11 @@
 ---
 name: github-issue-automation
-description: Reference for scripts/automation/claude/handle_issues.py (and the codex/common equivalents) — the cron-driven, label-driven "execute the prompt from a GitHub issue/PR" automation. Load when working on, debugging, or extending that automation, or its .claude/commands/handle-issue.md command.
+description: LEGACY reference for scripts/automation/claude/handle_issues.py (and the codex/common equivalents) — the cron-driven, label-driven "execute the prompt from a GitHub issue/PR" automation. Not the recommended entry point; use the next-issue skill. Load when working on, debugging, or extending that automation, or its .claude/commands/handle-issue.md command.
 ---
 
-# Label-Driven GitHub Issue/PR Automation
+# Label-Driven GitHub Issue/PR Automation (legacy)
+
+**Legacy.** Replaced by the Linear + BB `next-issue` skill (`.agents/skills/next-issue/SKILL.md`, guide `Docs/Automation/next-issue.md`). Source and tests are kept. Before the first `next-issue` run, stop any scheduled run of these wrappers on any host: `scripts/automation/{claude,codex,cursor}/handle_issues.{py,sh,ps1}` and the dispatcher `scripts/automation/handle_issues_auto.{py,sh,ps1}`. Ralph is a separate tool and is not part of this cutover.
 
 `scripts/automation/claude/handle_issues.{py,sh,ps1}` runs on a cron schedule **in the user's own environment** (a personal machine or server the user controls — not this Claude Code Remote session, not a GitHub Actions runner). The script itself does cheap discovery via plain `gh` calls (no LLM usage); it only invokes `claude -p "/handle-issue ..."` (`.claude/commands/handle-issue.md`) — and only then spends subscription usage — when discovery actually finds a candidate. Discovery/locking/claim/clear logic shared with the Codex and Cursor equivalents (`scripts/automation/codex|cursor/handle_issues.py`) lives in `scripts/automation/common/issue_handler.py`.
 
