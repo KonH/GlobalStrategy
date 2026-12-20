@@ -132,6 +132,7 @@ bb thread spawn --project <PROJECT> --new-environment worktree --base-branch mai
 - Writer prompt: ensure branch `B` in the worktree. If `origin/B` exists, `git switch -c B --track origin/B` (or switch to local `B` if present). Otherwise `git switch -c B`. Then follow the stage procedure, validate and commit locally. No publication.
 - Reviewer prompts: read-only. No edits, commits, pushes or PRs. Findings go in thread output.
 - Wait with `bb thread wait <id>`. Read results with `bb thread output <id>`.
+- Keep every spawned thread ID in `stages[]`. For a replacement, mark the old entry `superseded` and append a new entry. Advance the gate from the current attempt.
 
 Replacing a writer (any stage retry or follow-up): the old writer must be idle and no longer able to write.
 1. `bb provider-retry status <tid> --json`. If a retry is pending, `bb provider-retry cancel <tid> --json`.
@@ -146,9 +147,17 @@ Resume: reuse the same coordinator and environment in the ledger (or the explici
 - `coordinator`: current thread ID, operator ID, project ID and absolute ledger path; `handoff` records prior coordinator ID/path and reason when explicitly recovered. One active issue per coordinator. A coordinator is settled only when all its issue ledgers here are `settled` and no owned stage can still write.
 - `issue`: identifier, uuid, `teamId`, `branch` (`B`), `claimAt`, `recovered` (bool and reason).
 - `environment`: `id`, `path`.
-- `stages[]`: `name`, `title`, `threadId`, `parentThreadId`, `provider`, `model`, `reasoning`, `fallbackUsed`, `state` (`running`, `done`, `awaiting-approval`, `approved`, `rejected`), `commit` (SHA produced), `approval` (`{gate, decision, at, note, coordinatorThreadId, messageSequence}`) recorded only after the operator replies in the coordinator thread. Preserve original approval references on handoff.
+- `stages[]`: `name`, `title`, `threadId`, `parentThreadId`, `provider`, `model`, `reasoning`, `fallbackUsed`, `state` (`running`, `done`, `awaiting-approval`, `approved`, `rejected`, `superseded`), `commit` (SHA produced), `approval` (`{gate, decision, at, note, coordinatorThreadId, messageSequence}`) recorded only after the operator replies in the coordinator thread. Preserve original approval references on handoff.
 - `pr`: `number` and `url` after publication.
 - `state`: `active`, or `settled` when the issue ends (PR published, or stopped with a reason and no owned writer/pending gate). Release the coordinator marker on a settled exit (§1).
+
+### Stage usage
+
+From the coordinator checkout, run `python scripts/stats/collect_bb_usage.py --ledger "<absolute ledger path>"` after recording each stage outcome (including failed attempts), and before settling an owned run. It refreshes `usage.json` alongside the ledger, one entry per stage thread, including reviews and retries. Keep the report in BB thread storage. On recovery it can be regenerated from the restored ledger.
+
+The collector reads BB's cumulative token reports, Grok's session usage, and OpenCode's session export on the provider host. It includes reported cost when available. Context-window size and usage are separate fields. Absent counters stay absent, with a reason. Summarize which stages reported totals and which did not at each gate and on exit. Collection failures are reported and do not block stage gates or publication.
+
+To check an existing thread without writing a report, run `python scripts/stats/collect_bb_usage.py --thread <id>`. Repeat `--thread` to compare providers.
 
 ## 6. Gates (existing project gates)
 
