@@ -7,7 +7,7 @@ description: Take the next eligible Linear Todo issue in the Hidden-council (HID
 
 Linear issue → BB stage threads in one managed worktree → one GitHub PR (`Fixes HID-N`). Done is set by Linear's native GitHub automation on merge, never by this skill.
 
-Operator setup and cutover: `Docs/Automation/next-issue.md`.
+Operator setup: `Docs/Automation/next-issue.md`.
 
 ## Inputs
 
@@ -34,7 +34,7 @@ Operator setup and cutover: `Docs/Automation/next-issue.md`.
 5. `list_issue_statuses` with `{"team": TEAM}`: resolve `TODO` and `IN_PROGRESS` as the status IDs whose names are exactly `Todo` and `In Progress`. Stop if either is missing.
 6. `gh auth status`: active account must be the operator. Do not create or replace credentials.
 7. Set `bb thread update --self --title "next-issue coordinator"` **before** listing. Then `bb thread list --project <PROJECT> --include-hidden --json` (page with `--limit 200 --offset <n>` until exhausted). Exclude self; only exact-title coordinators in this project count. Another non-archived coordinator owns the run unless its owned issue ledgers (§5) are all `settled`. Missing ledger means ownership is unresolved; stop. `starting` counts as owning. Repeat this check immediately before a fresh claim or recovery handoff. Concurrent launches may both stop; this is a conservative guard, not an atomic lock.
-8. Legacy cutover is an operator setup step in the guide, not a per-run gate on retired or unrelated jobs. Stop for a known competing writer on this issue.
+8. Stop for a known competing writer on this issue.
 
 On every clean no-claim exit (including no eligible issue or competing launch), or settled exit, release the marker with `bb thread update --self --title "next-issue stopped"` only after confirming no owned writer or pending gate. Keep the marker while a gate is pending. An interrupted coordinator with no ledger remains unresolved: the operator must confirm it is idle, queue/retry-free and has no owned work, then explicitly relinquish it by renaming or archiving it. Do not automatically reclaim that marker. If self already has an active issue ledger, resume that issue; a different requested issue stops.
 

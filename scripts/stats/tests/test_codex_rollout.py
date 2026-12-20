@@ -139,7 +139,7 @@ class CodexRolloutTests(unittest.TestCase):
         self.assertEqual("implement", rows[0]["stage"])
 
     def test_codex_issue_batch_prompt_produces_one_row_not_dropped(self):
-        # Regression guard: a handle_issues.py-driven codex-issue bootstrap session used to
+        # Regression guard: an archived issue automation session used to
         # match a `None` stage and be silently dropped entirely (no row at all), even
         # though the wrapper's own record_usage_row_codex() call needs at least one row to
         # aggregate - see the STAGE_MATCH_TABLE comment in codex_rollout.py.

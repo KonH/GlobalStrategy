@@ -12,7 +12,6 @@
 
 ## Configuration Index
 - **Workflow & tool usage:** `.claude/rules/workflow.md`
-- **Issue clarification questions:** `.claude/commands/handle-issue.md` — "Clarification questions in the summary comment"; full numbered questions in handoff comments
 - **Commit rules:** `.claude/commands/commit.md`
 - **Update branch from main:** `update-branch` skill — merges `main` in, auto-resolving the `bundleVersion`/`game_settings.json` version-bump conflict; leaves all other conflicts for manual resolution
 - **Specify command:** `.claude/commands/specify.md` — creates `Docs/Specs/<YY_MM_DD_HH>_<name>/spec.md` before planning; feature work starts here
@@ -46,8 +45,7 @@
 - **Image generation (ComfyUI):** `image-generation` skill
 - **Temporary scripts:** `.claude/rules/temp_scripts.md`
 - **Learning workflow:** `.claude/commands/learn.md`
-- **Issue to PR (recommended entry point):** `next-issue` skill — `.agents/skills/next-issue/SKILL.md` (Claude adapter `.claude/skills/next-issue/`); Linear HID issues → BB stage threads → one GitHub PR. Operator setup and cutover: `Docs/Automation/next-issue.md`
-- **Legacy GitHub issue/PR automation:** `github-issue-automation` skill — cron script (`scripts/automation/claude/handle_issues.py`) that executes the owner's prompt from `claude`-labeled issues/PRs via `.claude/commands/handle-issue.md`; labels are the whole state machine. Retained, not the entry point; stop its schedule before cutover
+- **Issue to PR:** `next-issue` skill — `.agents/skills/next-issue/SKILL.md` (Claude adapter `.claude/skills/next-issue/`); Linear HID issues → BB stage threads → one GitHub PR. Operator setup: `Docs/Automation/next-issue.md`
 - **Web client terminal commands:** `add-terminal-command` skill — checklist for keeping the debug terminal Tab completion and ECS inspector domain-id dropdowns working when adding or changing an `ICommand` type in `src/Game.Commands` **or** a domain-id field on `src/Game.Components` (attributes live in `src/Game.Common/ParamSuggestion.cs`; providers live in `src/Game.Commands.Text`)
 - **Unity E2E play-step runs:** `unity-e2e-run` skill — file-handshake runner that drives the Editor in Play mode for agent verification (`.e2e/`, `Docs/E2E/flows/`). Run `unity-plugins` first.
 - **Multi-agent meetings:** `meeting-schedule` / `meeting-join` / `meeting-start` skills — file-based (`Docs/Meetings/`) meetings between Claude, Codex, and Cursor agents on one machine/project; protocol defined in `.claude/skills/meeting-join/SKILL.md`, adapted for Codex under `.agents/skills/meeting-*/`; Cursor uses the Claude skill directly for schedule, with thin `(CURSOR)` `cursor-meeting-join` / `cursor-meeting-start` wrappers under `.cursor/skills/` for session identity (slash commands `/meeting-*` stay in `.cursor/commands/`)

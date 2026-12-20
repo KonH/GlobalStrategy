@@ -7,11 +7,8 @@ this module must be invokable as a bare `python`/`python3` call with no third-pa
 dependencies, since it runs in whatever environment the caller has, not a shell the
 user set up by hand.
 
-Cursor has no local session-log format this module scans (--scan only ever reads Claude
-transcripts and Codex rollouts) - Cursor rows only ever arrive via the direct --record
-form below, called by scripts/automation/cursor/handle_issues.py right after its `agent
--p --output-format stream-json` run completes, from that CLI's own final `result` event
-(the same shape record_usage_row already expects from Claude's `-p --output-format json`).
+Cursor rows can be imported via `--record`. The scanner reads Claude Code
+transcripts and Codex rollouts.
 
 Usage:
   python scripts/stats/collect_usage.py --scan

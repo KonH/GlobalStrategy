@@ -1,4 +1,4 @@
-# next-issue: operator setup and cutover
+# Set up next-issue
 
 Recommended entry point for issue work. Takes a Linear issue in the `Hidden-council` (HID) team, runs BB stage threads in one worktree, and ends in one GitHub PR (`Fixes HID-N`). Workflow: `.agents/skills/next-issue/SKILL.md`.
 
@@ -60,31 +60,11 @@ If the coordinator is lost, `recover` requires an explicit handoff from an archi
 
 Delivery failures: one resumed attempt on the same provider, then the next capable model in the stage's fallback order. The reviewer stays on a different provider from the writer. Separately, at most 3 fix attempts on one issue.
 
-## Cutover from the label-driven automation
+## Verify the workflow
 
-The legacy automation is kept but is no longer the recommended entry point. Its wrappers, all label-driven on GitHub, are:
-
-| Wrapper | Runs | Opt-in label |
-|---|---|---|
-| `scripts/automation/claude/handle_issues.{py,sh,ps1}` | Claude provider | `claude` |
-| `scripts/automation/codex/handle_issues.{py,sh,ps1}` | Codex provider | `codex` |
-| `scripts/automation/cursor/handle_issues.{py,sh,ps1}` | Cursor provider | `cursor` |
-| `scripts/automation/handle_issues_auto.{py,sh,ps1}` | Dispatcher: routes `auto-ai` items to a provider | `auto-ai` |
-
-Each can be scheduled on any host: cron, Windows Task Scheduler, launchd, or a BB schedule. Ralph (`scripts/automation/{claude,codex}/ralph.*`) is a separate standalone tool. This cutover does not touch it.
-
-Before the first `next-issue` run:
-
-1. **Stop scheduled wrappers.** On every host you use, check Task Scheduler, cron/launchd, and BB schedules (`bb-global-skills:automations`) for any entry that runs one of the wrappers above. Disable each one found. Do not assume a host is clean from an earlier check.
-2. **Clear GitHub label state.** Look for open items with `claude`, `codex`, `cursor`, `auto-ai`, or `ai-in-progress` labels (`gh issue list --repo KonH/GlobalStrategy --label <label> --state open`). Finish or park them so nothing is half-run when the wrappers stop.
-3. **Run one issue end to end.** Verify the PR base is `main`, the body has `Fixes HID-N`, and Linear moves the issue on PR open and merge.
-
-This is operator setup, not a per-run dependency on retired or unrelated schedules. A known competing writer on the selected issue still blocks the run.
-
-Rollback: re-enable the scheduled entries. The legacy wrappers, their source, and their tests are unchanged.
+Create a PR against `main` and check that Linear links it using `Fixes HID-N`. After merge, verify the issue moves to Done. Remove any external schedules that still invoke the retired GitHub Issues poller.
 
 ## Known limits
 
 - **No atomic claim.** Linear has no compare-and-set. The skill re-reads right after claiming; singleton checks are conservative and concurrent launches may both stop.
 - **No automatic reclaim.** Use same-coordinator resume or explicit `recover` with the evidence above. Existing work without its ledger blocks recovery.
-- **Legacy tests:** `python -m unittest discover -s scripts/automation -t . -p "test_*.py"`.
