@@ -173,7 +173,7 @@ namespace GS.Editor.Textures {
 			_settings.spriteBorder = Vector4.zero;
 			_settings.spriteExtrude = 1;
 			_settings.spriteMeshType = SpriteMeshType.FullRect;
-			_settings.spriteGenerateFallbackPhysicsShape = true;
+			_settings.spriteGenerateFallbackPhysicsOutline = true;
 			_settings.mipmapEnabled = false;
 			_settings.sRGBTexture = true;
 			_settings.readable = false;

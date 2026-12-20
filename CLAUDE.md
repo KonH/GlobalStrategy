@@ -1,7 +1,7 @@
 # GlobalStrategy
 
 ## Tech Stack
-- **Engine:** Unity 6000.5.5f1
+- **Engine:** Unity 6000.7.1f1
 - **Language:** C#
 
 ## Shell
