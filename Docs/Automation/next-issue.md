@@ -17,7 +17,7 @@ flowchart LR
 ## Prerequisites
 
 - **BB:** project `GlobalStrategy`, worktree environment provider. Stage threads share one worktree per issue.
-- **Linear:** BB `linear` connection to workspace `hidden-council`. Verify with `bb mcp-gateway call linear__get_workspace --json`, which should return `https://linear.app/hidden-council`.
+- **Linear:** BB `linear` connection to workspace `konhit`. Verify with `bb mcp-gateway call linear__get_workspace --json`, which should return `https://linear.app/konhit`.
 - **GitHub:** existing `gh` auth is sufficient. Check it with `gh auth status`; the active account must be the operator. No new credentials are needed. Do not store tokens in the repo, skills, or prompts.
 - **Linear GitHub App, repo-scoped:** in Linear's GitHub integration, authorize only `KonH/GlobalStrategy`, not all repositories.
 

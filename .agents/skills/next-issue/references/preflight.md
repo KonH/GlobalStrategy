@@ -1,7 +1,7 @@
 ## 1. Preflight (fail loudly)
 
 1. `bb status --json`: record `PROJECT` (GlobalStrategy `proj_7jet853b2i`) and coordinator thread ID = `BB_THREAD_ID`.
-2. `get_workspace`: URL must be `https://linear.app/hidden-council`.
+2. `get_workspace`: URL must be `https://linear.app/konhit`.
 3. `get_user` with `{"query":"me"}`: record `OPERATOR` = `id`.
 4. `get_team` with `{"query":"HID"}`: record `TEAM` = `id`.
 5. `list_issue_statuses` with `{"team": TEAM}`: resolve `TODO` and `IN_PROGRESS` as the status IDs whose names are exactly `Todo` and `In Progress`. Stop if either is missing.
@@ -15,7 +15,7 @@ On every clean no-claim exit (including no eligible issue or competing launch), 
 
 Input parsing (exact):
 - `HID-N`: `^HID-[0-9]+$`.
-- URL: parse as an absolute URL; require origin exactly `https://linear.app` (no credentials) and pathname `^/hidden-council/issue/(HID-[0-9]+)(?:/[^/?#]+)?/?$`. Take group 1; ignore query parameters and fragment only after validating origin/path. This accepts a trailing slash, with or without the issue slug.
+- URL: parse as an absolute URL; require origin exactly `https://linear.app` (no credentials) and pathname `^/konhit/issue/(HID-[0-9]+)(?:/[^/?#]+)?/?$`. Take group 1; ignore query parameters and fragment only after validating origin/path. This accepts a trailing slash, with or without the issue slug.
 - Anything else: stop.
 
 Given input: `get_issue` with `{"id":"HID-N","fields":["id","uuid","title","status","statusType","assigneeId","priority","gitBranchName","url","teamId","createdAt"]}`. Stop unless `teamId == TEAM`.
